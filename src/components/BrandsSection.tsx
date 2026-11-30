@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
 import { siteData } from '../data/siteData'
 
-const categories = ['All', 'Food & Beverage', 'Home & Personal Care', 'Frozen Foods', 'Beverages', 'Automotive', 'Dairy']
+const categories = ['All', 'Food & Beverage', 'Beverages', 'Condiments', 'Health & Personal Care', 'Ice Cream', 'Frozen Foods', 'Dairy']
 
 export default function BrandsSection() {
   const ref = useRef<HTMLElement>(null)

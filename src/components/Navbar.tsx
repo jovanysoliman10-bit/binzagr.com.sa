@@ -22,33 +22,19 @@ export default function Navbar() {
       <motion.header
         initial={{ y: -80, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] as const }}
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${navBg}`}
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
-            {/* Logo */}
-            <a href="#" className="flex items-center gap-3 group">
-              <div
-                className="w-10 h-10 flex items-center justify-center font-bold text-white text-lg"
-                style={{ backgroundColor: 'var(--color-crimson)', fontFamily: 'var(--font-headline)' }}
-              >
-                B
-              </div>
-              <div>
-                <div
-                  className="text-lg font-semibold leading-tight transition-colors duration-300"
-                  style={{ fontFamily: 'var(--font-headline)', color: scrolled ? 'var(--color-dark)' : '#FFFFFF' }}
-                >
-                  Binzagr
-                </div>
-                <div
-                  className="text-xs tracking-widest uppercase transition-colors duration-300"
-                  style={{ color: scrolled ? 'var(--color-mid)' : 'rgba(255,255,255,0.65)', letterSpacing: '0.15em' }}
-                >
-                  Company
-                </div>
-              </div>
+            {/* Real Binzagr Logo */}
+            <a href="#" className="flex items-center group">
+              <img
+                src={siteData.logo.main}
+                alt="Binzagr Company"
+                className="h-11 w-auto object-contain transition-all duration-500"
+                style={{ filter: scrolled ? 'brightness(0)' : 'brightness(0) invert(1)' }}
+              />
             </a>
 
             {/* Desktop Nav */}

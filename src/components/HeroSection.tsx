@@ -212,7 +212,7 @@ export default function HeroSection() {
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 30 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.9, delay: 0.45, ease: [0.22, 1, 0.36, 1] as const }}
             className="lg:col-span-5 hidden lg:block"
           >
             <div
@@ -230,12 +230,12 @@ export default function HeroSection() {
 
               <div className="flex items-center justify-between mb-6 pb-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
                 <div className="flex items-center gap-3">
-                  <div
-                    className="w-11 h-11 flex items-center justify-center font-bold text-white text-xl"
-                    style={{ backgroundColor: 'var(--color-crimson)', fontFamily: 'var(--font-headline)' }}
-                  >
-                    B
-                  </div>
+                  <img
+                    src="/logos/logo.png"
+                    alt="Binzagr Company"
+                    className="h-10 w-auto object-contain"
+                    style={{ filter: 'brightness(0) invert(1)' }}
+                  />
                   <div>
                     <div className="text-white font-semibold text-base" style={{ fontFamily: 'var(--font-headline)' }}>
                       Beit Binzagr

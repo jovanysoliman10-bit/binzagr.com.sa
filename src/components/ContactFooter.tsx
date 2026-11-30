@@ -244,21 +244,16 @@ export default function ContactFooter() {
         style={{ borderColor: 'rgba(255,255,255,0.08)' }}
       >
         <div className="max-w-7xl mx-auto px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div
-              className="w-8 h-8 flex items-center justify-center font-bold text-white text-sm"
-              style={{ backgroundColor: 'var(--color-crimson)', fontFamily: 'var(--font-headline)' }}
-            >
-              B
-            </div>
-            <div>
-              <div className="text-sm font-semibold text-white" style={{ fontFamily: 'var(--font-headline)' }}>
-                Binzagr Company
-              </div>
-              <div className="text-xs" style={{ color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em' }}>
-                Est. 1881 · Jeddah, KSA
-              </div>
+          {/* Real Binzagr Logo */}
+          <div className="flex items-center">
+            <img
+              src={siteData.logo.main}
+              alt="Binzagr Company"
+              className="h-10 w-auto object-contain"
+              style={{ filter: 'brightness(0) invert(1)', opacity: 0.85 }}
+            />
+            <div className="ml-3 text-xs" style={{ color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em' }}>
+              Est. 1881 · Jeddah, KSA
             </div>
           </div>
 
