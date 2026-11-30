@@ -37,7 +37,7 @@ export default function AboutSection() {
             </motion.div>
             <motion.div
               variants={fadeUp}
-              className="absolute -bottom-10 -right-6 w-48 h-48 overflow-hidden border-4 border-[#FAF8F5]"
+              className="absolute -bottom-10 -right-6 w-48 h-48 overflow-hidden border-4 border-[#FAF8F5] z-20 shadow-lg"
             >
               <img
                 src="https://images.unsplash.com/photo-1565031491910-e57fac031c41?w=400&q=80"

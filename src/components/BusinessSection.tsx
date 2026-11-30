@@ -86,7 +86,7 @@ export default function BusinessSection() {
                 {/* Icon */}
                 <div
                   className="absolute top-5 right-5 w-12 h-12 flex items-center justify-center text-white"
-                  style={{ backgroundColor: sector.color }}
+                  style={{ backgroundColor: sector.color === '#1C1917' ? '#374151' : sector.color }}
                 >
                   {iconMap[sector.icon]}
                 </div>
@@ -96,7 +96,7 @@ export default function BusinessSection() {
               <div className="p-7">
                 <div
                   className="text-xs font-semibold tracking-widest uppercase mb-3"
-                  style={{ color: sector.color }}
+                  style={{ color: sector.color === '#1C1917' ? '#D6D3D1' : sector.color }}
                 >
                   {sector.subtitle}
                 </div>
@@ -111,7 +111,7 @@ export default function BusinessSection() {
                 </p>
                 <div
                   className="flex items-center gap-2 text-xs font-semibold tracking-wide uppercase group-hover:gap-4 transition-all duration-300"
-                  style={{ color: sector.color }}
+                  style={{ color: sector.color === '#1C1917' ? 'var(--color-gold)' : sector.color }}
                 >
                   Learn More <ArrowRight size={14} />
                 </div>

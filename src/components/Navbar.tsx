@@ -37,14 +37,14 @@ export default function Navbar() {
               </div>
               <div>
                 <div
-                  className="text-lg font-semibold leading-tight"
-                  style={{ fontFamily: 'var(--font-headline)', color: 'var(--color-dark)' }}
+                  className="text-lg font-semibold leading-tight transition-colors duration-300"
+                  style={{ fontFamily: 'var(--font-headline)', color: scrolled ? 'var(--color-dark)' : '#FFFFFF' }}
                 >
                   Binzagr
                 </div>
                 <div
-                  className="text-xs tracking-widest uppercase"
-                  style={{ color: 'var(--color-mid)', letterSpacing: '0.15em' }}
+                  className="text-xs tracking-widest uppercase transition-colors duration-300"
+                  style={{ color: scrolled ? 'var(--color-mid)' : 'rgba(255,255,255,0.65)', letterSpacing: '0.15em' }}
                 >
                   Company
                 </div>
@@ -57,8 +57,10 @@ export default function Navbar() {
                 <a
                   key={item.label}
                   href={item.href}
-                  className="text-sm font-medium transition-colors duration-200 hover:text-[#B90E27]"
-                  style={{ color: 'var(--color-dark)', letterSpacing: '0.03em' }}
+                  className={`text-sm font-medium transition-colors duration-200 ${
+                    scrolled ? 'hover:text-[#B90E27]' : 'hover:text-[#C59B27]'
+                  }`}
+                  style={{ color: scrolled ? 'var(--color-dark)' : 'rgba(255,255,255,0.9)', letterSpacing: '0.03em' }}
                 >
                   {item.label}
                 </a>
@@ -69,8 +71,8 @@ export default function Navbar() {
             <div className="hidden md:flex items-center gap-4">
               <a
                 href={`tel:${siteData.company.phone}`}
-                className="flex items-center gap-2 text-sm"
-                style={{ color: 'var(--color-mid)' }}
+                className="flex items-center gap-2 text-sm transition-colors duration-300"
+                style={{ color: scrolled ? 'var(--color-mid)' : 'rgba(255,255,255,0.75)' }}
               >
                 <Phone size={14} />
                 <span>+966 12 216 8000</span>
@@ -82,7 +84,8 @@ export default function Navbar() {
 
             {/* Mobile toggle */}
             <button
-              className="md:hidden p-2"
+              className="md:hidden p-2 transition-colors duration-300"
+              style={{ color: scrolled ? 'var(--color-dark)' : '#FFFFFF' }}
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle menu"
             >
