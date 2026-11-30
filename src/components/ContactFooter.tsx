@@ -1,6 +1,6 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { motion, useInView } from 'framer-motion'
-import { MapPin, Phone, Mail, Printer, ArrowUpRight } from 'lucide-react'
+import { MapPin, Phone, Mail, Printer, ArrowUpRight, CheckCircle2 } from 'lucide-react'
 import { siteData } from '../data/siteData'
 
 const fadeUp = {
@@ -11,6 +11,7 @@ const fadeUp = {
 export default function ContactFooter() {
   const ref = useRef<HTMLElement>(null)
   const inView = useInView(ref, { once: true, margin: '-80px' })
+  const [submitted, setSubmitted] = useState(false)
 
   return (
     <footer
@@ -152,57 +153,86 @@ export default function ContactFooter() {
               >
                 Send Us a Message
               </h3>
-              <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-                <div className="grid sm:grid-cols-2 gap-4">
+              {submitted ? (
+                <div className="py-12 text-center space-y-4">
+                  <CheckCircle2 size={44} className="mx-auto" style={{ color: 'var(--color-gold)' }} />
+                  <h4 className="text-2xl text-white font-semibold" style={{ fontFamily: 'var(--font-headline)' }}>
+                    Message Received
+                  </h4>
+                  <p className="text-sm max-w-sm mx-auto" style={{ color: 'rgba(255,255,255,0.65)' }}>
+                    Thank you for reaching out to Binzagr Company. Our team in Jeddah will respond shortly.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setSubmitted(false)}
+                    className="btn-outline text-xs mt-2"
+                    style={{ color: 'white', borderColor: 'rgba(255,255,255,0.35)' }}
+                  >
+                    Send Another Inquiry
+                  </button>
+                </div>
+              ) : (
+                <form
+                  className="space-y-4"
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    setSubmitted(true)
+                  }}
+                >
+                  <div className="grid sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold tracking-wide uppercase mb-2" style={{ color: 'var(--color-gold)' }}>
+                        Name
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Your name"
+                        className="w-full px-4 py-3 text-sm bg-transparent border text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 transition-colors"
+                        style={{ borderColor: 'rgba(255,255,255,0.15)' }}
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-semibold tracking-wide uppercase mb-2" style={{ color: 'var(--color-gold)' }}>
+                        Company
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Your company"
+                        className="w-full px-4 py-3 text-sm bg-transparent border text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 transition-colors"
+                        style={{ borderColor: 'rgba(255,255,255,0.15)' }}
+                      />
+                    </div>
+                  </div>
                   <div>
                     <label className="block text-xs font-semibold tracking-wide uppercase mb-2" style={{ color: 'var(--color-gold)' }}>
-                      Name
+                      Email
                     </label>
                     <input
-                      type="text"
-                      placeholder="Your name"
+                      type="email"
+                      required
+                      placeholder="your@email.com"
                       className="w-full px-4 py-3 text-sm bg-transparent border text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 transition-colors"
                       style={{ borderColor: 'rgba(255,255,255,0.15)' }}
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-semibold tracking-wide uppercase mb-2" style={{ color: 'var(--color-gold)' }}>
-                      Company
+                      Message
                     </label>
-                    <input
-                      type="text"
-                      placeholder="Your company"
-                      className="w-full px-4 py-3 text-sm bg-transparent border text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 transition-colors"
+                    <textarea
+                      rows={5}
+                      required
+                      placeholder="Tell us about your inquiry..."
+                      className="w-full px-4 py-3 text-sm bg-transparent border text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 transition-colors resize-none"
                       style={{ borderColor: 'rgba(255,255,255,0.15)' }}
                     />
                   </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold tracking-wide uppercase mb-2" style={{ color: 'var(--color-gold)' }}>
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="your@email.com"
-                    className="w-full px-4 py-3 text-sm bg-transparent border text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 transition-colors"
-                    style={{ borderColor: 'rgba(255,255,255,0.15)' }}
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold tracking-wide uppercase mb-2" style={{ color: 'var(--color-gold)' }}>
-                    Message
-                  </label>
-                  <textarea
-                    rows={5}
-                    placeholder="Tell us about your inquiry..."
-                    className="w-full px-4 py-3 text-sm bg-transparent border text-white placeholder-gray-500 focus:outline-none focus:border-yellow-500 transition-colors resize-none"
-                    style={{ borderColor: 'rgba(255,255,255,0.15)' }}
-                  />
-                </div>
-                <button type="submit" className="btn-primary w-full justify-center">
-                  Send Message
-                </button>
-              </form>
+                  <button type="submit" className="btn-primary w-full justify-center">
+                    Send Message
+                  </button>
+                </form>
+              )}
             </motion.div>
           </div>
         </div>
