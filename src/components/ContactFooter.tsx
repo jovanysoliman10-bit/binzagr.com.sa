@@ -250,9 +250,9 @@ export default function ContactFooter() {
               src={siteData.logo.main}
               alt="Binzagr Company"
               className="h-10 w-auto object-contain"
-              style={{ filter: 'brightness(0) invert(1)', opacity: 0.85 }}
+              style={{ filter: 'brightness(0) invert(1)', opacity: 0.9 }}
             />
-            <div className="ml-3 text-xs" style={{ color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em' }}>
+            <div className="ml-4 text-xs" style={{ color: 'rgba(255,255,255,0.35)', letterSpacing: '0.1em' }}>
               Est. 1881 · Jeddah, KSA
             </div>
           </div>

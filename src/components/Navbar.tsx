@@ -29,11 +29,12 @@ export default function Navbar() {
           <div className="flex items-center justify-between h-20">
             {/* Real Binzagr Logo */}
             <a href="#" className="flex items-center group">
+              {/* On ivory (scrolled): show original color logo — On dark hero: invert to white */}
               <img
-                src={siteData.logo.main}
+                src={scrolled ? siteData.logo.dark : siteData.logo.main}
                 alt="Binzagr Company"
-                className="h-11 w-auto object-contain transition-all duration-500"
-                style={{ filter: scrolled ? 'brightness(0)' : 'brightness(0) invert(1)' }}
+                className="h-12 w-auto object-contain transition-all duration-500"
+                style={{ filter: scrolled ? 'none' : 'brightness(0) invert(1)' }}
               />
             </a>
 
