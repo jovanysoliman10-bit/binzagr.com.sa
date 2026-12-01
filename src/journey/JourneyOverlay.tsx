@@ -49,9 +49,6 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
     const craneSceneRef = useRef<HTMLDivElement>(null)
     const craneDropRef = useRef<HTMLDivElement>(null)
     const craneCableRef = useRef<HTMLDivElement>(null)
-    const shipSceneRef = useRef<HTMLDivElement>(null)
-    const portalSceneRef = useRef<HTMLDivElement>(null)
-    const hybridTruckRef = useRef<HTMLDivElement>(null)
     const lastChapter = useRef(0)
     const lastRoute = useRef(0)
     const lastPercent = useRef(-1)
@@ -124,16 +121,10 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
         blackoutRef.current.style.opacity = String(blackoutAt(p))
       }
 
-      // The reference experience is a deliberately art-directed hybrid:
-      // flat technical 2D scenes first, then a single dimensional portal into
-      // the truck / warehouse. Keep the WebGL world out of the 2D chapters.
-      // The crane is the opening frame, so it must already be present at
-      // progress 0; the previous formula made the hero an empty white stage.
-      const crane = 1 - smooth(seg(p, 0.22, 0.32))
-      const craneDrop = smooth(seg(p, 0.02, 0.22))
-      const ship = smooth(seg(p, 0.27, 0.38)) * (1 - smooth(seg(p, 0.56, 0.66)))
-      const portal = smooth(seg(p, 0.62, 0.76))
-      const truck = smooth(seg(p, 0.74, 0.86))
+      // Clean VIGA 2D opening (0.00 -> 0.18), then seamless handoff to the
+      // real Three.js 3D GLB world (crane, ship, real 3D semi-truck, portal).
+      const crane = 1 - smooth(seg(p, 0.12, 0.20))
+      const craneDrop = smooth(seg(p, 0.01, 0.16))
       if (craneSceneRef.current) craneSceneRef.current.style.opacity = String(crane)
       if (craneDropRef.current) {
         craneDropRef.current.style.transform = `translate3d(0, ${craneDrop * 135}px, 0)`
@@ -141,15 +132,11 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
       if (craneCableRef.current) {
         craneCableRef.current.style.height = `${88 + craneDrop * 135}px`
       }
-      if (shipSceneRef.current) shipSceneRef.current.style.opacity = String(ship)
-      if (portalSceneRef.current) portalSceneRef.current.style.opacity = String(portal)
-      if (hybridTruckRef.current) {
-        hybridTruckRef.current.style.opacity = String(truck)
-        hybridTruckRef.current.style.transform = `translate3d(${(1 - truck) * 70}px, 0, 0) scale(${0.94 + truck * 0.06})`
-      }
       const canvasHost = document.querySelector<HTMLElement>('.journey__canvas-host')
-      if (canvasHost) canvasHost.style.opacity = String(smooth(seg(p, 0.76, 0.84)))
-      if (hybridRef.current) hybridRef.current.style.opacity = String(1 - smooth(seg(p, 0.78, 0.88)))
+      if (canvasHost) canvasHost.style.opacity = String(smooth(seg(p, 0.12, 0.22)))
+      if (hybridRef.current) {
+        hybridRef.current.style.opacity = String(1 - smooth(seg(p, 0.14, 0.22)))
+      }
     }, [])
 
     useImperativeHandle(ref, () => ({ update }), [update])
@@ -186,15 +173,16 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
       <div className="j-overlay">
         <div className="j-hybrid" ref={hybridRef} aria-hidden="true">
           <div className="j-hybrid__technical">
-            <div className="j-hybrid__technical-title">BINZAGR / LOGISTICS SYSTEM 01</div>
-            <div className="j-hybrid__technical-copy">FROM GLOBAL ORIGIN TO LOCAL REACH</div>
+            <div className="j-hybrid__technical-title">BINZAGR COMPANY · EST. 1881</div>
+            <div className="j-hybrid__technical-copy">We source, move and distribute the brands that feed the Kingdom.</div>
             <div className="j-hybrid__specs">
-              <span><b>130+</b> YEARS OF EXPERIENCE</span>
-              <span><b>700K</b> PRODUCTS / DAY</span>
-              <span><b>859</b> TRUCKS</span>
+              <span><b>140+</b> YEARS OF LEGACY</span>
+              <span><b>700K+</b> PRODUCTS / DAY</span>
+              <span><b>859</b> FLEET TRUCKS</span>
+              <span><b>15K+</b> CUSTOMERS DAILY</span>
             </div>
             <div className="j-hybrid__diagram"><i /><i /><i /><i /><i /></div>
-            <div className="j-hybrid__wordmark">SUPPLY CHAIN <em>×</em> DISTRIBUTION <em>×</em> GROWTH</div>
+            <div className="j-hybrid__wordmark">FMCG DISTRIBUTION <em>·</em> COLD CHAIN <em>·</em> FOOD SERVICES <em>·</em> LOGISTICS</div>
           </div>
 
           <div className="j-hybrid__scene j-hybrid__scene--crane" ref={craneSceneRef}>
@@ -245,33 +233,6 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
             <div className="j-viga-blurb">
               We source, move, and deliver what millions rely on.
             </div>
-          </div>
-
-          <div className="j-hybrid__scene j-hybrid__scene--ship" ref={shipSceneRef}>
-            <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid meet">
-              <path className="j-line j-line--dark" d="M70 470H1130" />
-              <path className="j-ship" d="M118 398H1038L970 480H260Z" />
-              <path className="j-ship__deck" d="M220 366H1010L1038 398H118Z" />
-              <g className="j-containers">
-                <rect x="250" y="320" width="122" height="46" /><rect x="380" y="320" width="122" height="46" />
-                <rect x="510" y="320" width="122" height="46" /><rect x="640" y="320" width="122" height="46" />
-                <rect x="315" y="270" width="122" height="46" /><rect x="445" y="270" width="122" height="46" />
-              </g>
-              <path className="j-route-line" d="M108 208C360 98 695 122 1070 194" />
-              <circle className="j-route-dot" cx="108" cy="208" r="6" /><circle className="j-route-dot" cx="1070" cy="194" r="6" />
-              <text className="j-label" x="104" y="180">ORIGIN</text><text className="j-label" x="1010" y="168">JEDDAH / KSA</text>
-              <text className="j-label" x="118" y="536">02 / OCEAN ROUTE</text><text className="j-label" x="932" y="536">SIDE ELEVATION</text>
-            </svg>
-          </div>
-
-          <div className="j-hybrid__scene j-hybrid__scene--portal" ref={portalSceneRef}>
-            <div className="j-portal__truck" ref={hybridTruckRef}>
-              <div className="j-portal__cab"><span>BINZAGR</span></div>
-              <div className="j-portal__trailer"><b>1881</b><small>BINZAGR<br />DISTRIBUTION</small></div>
-              <i className="j-wheel j-wheel--1" /><i className="j-wheel j-wheel--2" /><i className="j-wheel j-wheel--3" />
-            </div>
-            <div className="j-portal__doors"><span /><span /></div>
-            <div className="j-portal__caption">03 / LAST MILE TRANSITION</div>
           </div>
         </div>
         <div className="j-topbar">
