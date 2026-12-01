@@ -46,6 +46,7 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
     const percentRef = useRef<HTMLSpanElement>(null)
     const blackoutRef = useRef<HTMLDivElement>(null)
     const hybridRef = useRef<HTMLDivElement>(null)
+    const techBarRef = useRef<HTMLDivElement>(null)
     const craneSceneRef = useRef<HTMLDivElement>(null)
     const craneDropRef = useRef<HTMLDivElement>(null)
     const craneCableRef = useRef<HTMLDivElement>(null)
@@ -125,12 +126,19 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
       // real Three.js 3D GLB world (crane, ship, real 3D semi-truck, portal).
       const crane = 1 - smooth(seg(p, 0.12, 0.20))
       const craneDrop = smooth(seg(p, 0.01, 0.16))
+      const techSlide = smooth(seg(p, 0.03, 0.12))
+      const swingDeg = (Math.sin(performance.now() * 0.002) * 0.03 * 180) / Math.PI
       if (craneSceneRef.current) craneSceneRef.current.style.opacity = String(crane)
+      if (techBarRef.current) {
+        techBarRef.current.style.opacity = String(techSlide)
+        techBarRef.current.style.transform = `translate3d(0, ${(1 - techSlide) * 100}%, 0)`
+      }
       if (craneDropRef.current) {
-        craneDropRef.current.style.transform = `translate3d(0, ${craneDrop * 135}px, 0)`
+        craneDropRef.current.style.transform = `translate3d(0, ${craneDrop * 135}px, 0) rotate(${swingDeg}deg)`
       }
       if (craneCableRef.current) {
-        craneCableRef.current.style.height = `${88 + craneDrop * 135}px`
+        const cableLength = 88 + craneDrop * 135
+        craneCableRef.current.style.height = `${cableLength}px`
       }
       const canvasHost = document.querySelector<HTMLElement>('.journey__canvas-host')
       if (canvasHost) canvasHost.style.opacity = String(smooth(seg(p, 0.12, 0.22)))
@@ -172,7 +180,7 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
     return (
       <div className="j-overlay">
         <div className="j-hybrid" ref={hybridRef} aria-hidden="true">
-          <div className="j-hybrid__technical">
+          <div className="j-hybrid__technical" ref={techBarRef} style={{ opacity: 0, transform: 'translate3d(0, 100%, 0)' }}>
             <div className="j-hybrid__technical-title">BINZAGR COMPANY · EST. 1881</div>
             <div className="j-hybrid__technical-copy">We source, move and distribute the brands that feed the Kingdom.</div>
             <div className="j-hybrid__specs">
