@@ -116,16 +116,18 @@ export default function VigaCloneSection() {
     const suspendedCrate = new THREE.Group()
     hookPivot.add(suspendedCrate)
 
-    // 3. Real 3D Semi-Truck Group (positioned in TOP half above split-screen horizon)
+    // 3. Real 3D Semi-Truck Group (black truck driving left -> right)
     const truckGroup = new THREE.Group()
-    truckGroup.position.set(10, 1.4, 0)
+    truckGroup.position.set(-8.5, 1.65, 0)
     truckGroup.visible = false
     scene.add(truckGroup)
 
-    // 4. Detailed 3D Portal Container + Corrugated Rear Doors (110° swing)
+    // 4. Detailed 3D Portal Container + Corrugated Rear Doors attached to the truck's rear (-X)
     const portalGroup = new THREE.Group()
     portalGroup.visible = false
-    scene.add(portalGroup)
+    portalGroup.rotation.y = -Math.PI / 2 // rear doors face -X (behind the right-facing truck)
+    portalGroup.position.set(-1.1, -0.35, 0)
+    truckGroup.add(portalGroup)
 
     const frameMat = new THREE.MeshStandardMaterial({ color: '#14171c', roughness: 0.45, metalness: 0.6 })
     const doorPanelMat = new THREE.MeshStandardMaterial({ color: '#1c2026', roughness: 0.42, metalness: 0.5 })
@@ -226,14 +228,32 @@ export default function VigaCloneSection() {
       .catch(() => {})
 
     const wheelMeshes: THREE.Object3D[] = []
+    const blackBodyMat = new THREE.MeshStandardMaterial({
+      color: '#15171c',
+      roughness: 0.38,
+      metalness: 0.52,
+    })
+    const darkRubberMat = new THREE.MeshStandardMaterial({
+      color: '#0e1014',
+      roughness: 0.85,
+      metalness: 0.1,
+    })
     loadRealAsset('/models/semi-truck.glb', renderer)
       .then((truck) => {
         if (disposed) return
         normalizeModel(truck, 11)
-        truck.rotation.y = -Math.PI / 2
+        truck.rotation.y = Math.PI / 2 // Face +X (driving to the right)
         truck.traverse((child) => {
-          if (child.name.toLowerCase().includes('wheel') || child.name.toLowerCase().includes('tire')) {
+          const mesh = child as THREE.Mesh
+          const lowerName = child.name.toLowerCase()
+          if (lowerName.includes('wheel') || lowerName.includes('tire')) {
             wheelMeshes.push(child)
+            if (mesh.isMesh) mesh.material = darkRubberMat
+          } else if (mesh.isMesh) {
+            // Paint truck cab & trailer sleek black while keeping glass/chrome readable
+            if (!lowerName.includes('glass') && !lowerName.includes('window')) {
+              mesh.material = blackBodyMat
+            }
           }
         })
         truckGroup.add(truck)
@@ -274,23 +294,23 @@ export default function VigaCloneSection() {
       suspendedCrate.position.y = -cableLen - 0.95
       hookPivot.rotation.z = Math.sin(time * 2) * 0.03
 
-      // Phase 3: Split-Screen Real 3D Semi-Truck (0.30 -> 0.72)
-      const truckActive = pVal >= 0.27 && pVal < 0.75
+      // Phase 3: Split-Screen Real 3D Black Semi-Truck driving RIGHT (0.30 -> 0.72)
+      const truckActive = pVal >= 0.27
       truckGroup.visible = truckActive
       const roadP = seg(pVal, 0.32, 0.70)
-      const truckX = lerp(9.0, -5.0, roadP)
+      const truckX = lerp(-8.5, 4.5, roadP)
       // Raise truckGroup to y=1.65 so entire truck + wheels sit cleanly in TOP half above split-screen road
       truckGroup.position.set(truckX, 1.65, 0)
-      truckGroup.rotation.y = lerp(0, 0.06, roadP)
+      truckGroup.rotation.y = 0
 
-      // Rotate wheels proportionally to distance traveled: rotation = distance / wheelRadius
+      // Rotate wheels forward proportionally to distance traveled: rotation = distance / wheelRadius
       const distance = roadP * 22
       const wheelRot = distance / 0.52
       for (const w of wheelMeshes) {
-        w.rotation.x = -wheelRot
+        w.rotation.x = wheelRot
       }
 
-      // Phase 4: Rear Container 110° Portal Fly-Through (0.72 -> 1.00)
+      // Phase 4: Orbit behind the SAME truck's container, open doors 110°, fly inside! (0.72 -> 1.00)
       const portalActive = pVal >= 0.70
       portalGroup.visible = portalActive
       const doorT = smooth(seg(pVal, 0.76, 0.87))
@@ -302,15 +322,28 @@ export default function VigaCloneSection() {
       if (pVal < 0.28) {
         targetCamPos.set(0, lerp(2.6, 1.6, dropT), lerp(16.0, 14.5, dropT))
         targetLookAt.set(0, lerp(2.2, 0.7, dropT), 0)
-      } else if (pVal < 0.72) {
-        // Side-view framing TOP HALF of split screen (lookAt below truck so truck sits in upper 50%)
+      } else if (pVal < 0.70) {
+        // Side-view framing TOP HALF of split screen as black truck drives right
         targetCamPos.set(0, 1.4, 15.5)
         targetLookAt.set(0, 0.2, 0)
+      } else if (pVal < 0.80) {
+        // Orbit smoothly from side view to directly behind the black truck's rear doors
+        const orbitT = smooth(seg(pVal, 0.70, 0.80))
+        targetCamPos.set(
+          lerp(0, truckX - 10.5, orbitT),
+          lerp(1.4, 3.15, orbitT),
+          lerp(15.5, 0, orbitT),
+        )
+        targetLookAt.set(
+          lerp(0, truckX + 2.0, orbitT),
+          lerp(0.2, 3.15, orbitT),
+          0,
+        )
       } else {
-        // Orbit behind truck/container and fly straight inside!
+        // Fly straight inside the truck's open container!
         const flyT = smooth(seg(pVal, 0.80, 0.98))
-        targetCamPos.set(0, 1.9, lerp(12.2, -1.8, flyT))
-        targetLookAt.set(0, 1.85, -8)
+        targetCamPos.set(lerp(truckX - 10.5, truckX - 0.5, flyT), 3.15, 0)
+        targetLookAt.set(truckX + 6.0, 3.15, 0)
       }
 
       camera.position.lerp(targetCamPos, 0.1)
