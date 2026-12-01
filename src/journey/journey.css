@@ -147,7 +147,156 @@
 }
 
 .j-hybrid__scene svg { width: 100%; height: 100%; display: block; }
-.j-hybrid__scene--crane, .j-hybrid__scene--ship { inset: 8% 0 auto; height: 50%; }
+.j-hybrid__scene--crane {
+  inset: 0 0 27% 0;
+  height: auto;
+  background: radial-gradient(circle at 55% 45%, #F4F5F7 0%, #E7E9ED 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.j-viga-crane {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.92;
+}
+
+.j-viga-hero {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4vh;
+}
+
+.j-viga-wordmark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.6rem, 1.8vw, 1.6rem);
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: clamp(3.6rem, 11vw, 9.5rem);
+  line-height: 0.88;
+  letter-spacing: -0.02em;
+  color: #111317;
+  user-select: none;
+}
+
+.j-viga-slot {
+  position: relative;
+  width: clamp(4.6rem, 10vw, 8.8rem);
+  height: clamp(5.2rem, 11.5vw, 10rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.j-viga-cable {
+  position: absolute;
+  bottom: calc(100% - 6px);
+  left: 50%;
+  width: 2.5px;
+  height: 88px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #374151 0%, #111827 100%);
+  transform-origin: top center;
+}
+
+.j-viga-crate-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
+}
+
+.j-viga-hook {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #111827;
+  border-radius: 50%;
+  background: #D99B26;
+  margin-bottom: -2px;
+  position: relative;
+  z-index: 2;
+}
+
+.j-viga-crate {
+  width: clamp(4.2rem, 9.2vw, 8.2rem);
+  height: clamp(4.6rem, 10.2vw, 9rem);
+  background: linear-gradient(145deg, #22262C 0%, #111317 100%);
+  border: 2px solid #090A0D;
+  border-top: 4px solid #C59B27;
+  box-shadow:
+    0 24px 48px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.j-viga-crate::before,
+.j-viga-crate::after {
+  content: '';
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.j-viga-crate::before { left: 12px; }
+.j-viga-crate::after { right: 12px; }
+
+.j-viga-crate__mark {
+  font-family: var(--font-headline);
+  font-size: clamp(2rem, 4.6vw, 4.2rem);
+  font-weight: 700;
+  color: #B90E27;
+  line-height: 1;
+  text-shadow: 0 2px 12px rgba(185, 14, 39, 0.45);
+}
+
+.j-viga-crate__sub {
+  font-family: var(--font-body);
+  font-size: 0.62rem;
+  letter-spacing: 0.26em;
+  color: #C59B27;
+  margin-top: 0.25rem;
+}
+
+.j-viga-sub {
+  margin-top: clamp(0.8rem, 1.8vh, 1.4rem);
+  font-size: clamp(0.65rem, 1.1vw, 0.9rem);
+  font-weight: 600;
+  letter-spacing: 0.48em;
+  color: #4B5563;
+  text-transform: uppercase;
+}
+
+.j-viga-blurb {
+  position: absolute;
+  right: 5vw;
+  bottom: 12%;
+  max-width: 220px;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #4B5563;
+  text-align: left;
+  border-left: 2px solid #B90E27;
+  padding-left: 0.85rem;
+}
+
+.j-hybrid__scene--ship { inset: 8% 0 auto; height: 50%; }
 .j-line { fill: none; stroke: #1b2228; stroke-width: 5; stroke-linecap: square; stroke-linejoin: bevel; }
 .j-line--orange { stroke: #d65b2d; stroke-width: 7; }
 .j-line--thin { stroke-width: 2; }
@@ -198,7 +347,7 @@
 
 /* The technical panel is the information layer for this film. Avoid the
    previous floating-card treatment, which made the scene feel like a game. */
-.j-chapter, .j-stats { display: none; }
+.j-hero, .j-chapter, .j-stats { display: none; }
 
 .j-topbar {
   position: absolute;

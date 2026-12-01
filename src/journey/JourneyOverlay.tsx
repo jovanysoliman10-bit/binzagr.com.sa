@@ -47,6 +47,8 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
     const blackoutRef = useRef<HTMLDivElement>(null)
     const hybridRef = useRef<HTMLDivElement>(null)
     const craneSceneRef = useRef<HTMLDivElement>(null)
+    const craneDropRef = useRef<HTMLDivElement>(null)
+    const craneCableRef = useRef<HTMLDivElement>(null)
     const shipSceneRef = useRef<HTMLDivElement>(null)
     const portalSceneRef = useRef<HTMLDivElement>(null)
     const hybridTruckRef = useRef<HTMLDivElement>(null)
@@ -128,10 +130,17 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
       // The crane is the opening frame, so it must already be present at
       // progress 0; the previous formula made the hero an empty white stage.
       const crane = 1 - smooth(seg(p, 0.22, 0.32))
+      const craneDrop = smooth(seg(p, 0.02, 0.22))
       const ship = smooth(seg(p, 0.27, 0.38)) * (1 - smooth(seg(p, 0.56, 0.66)))
       const portal = smooth(seg(p, 0.62, 0.76))
       const truck = smooth(seg(p, 0.74, 0.86))
       if (craneSceneRef.current) craneSceneRef.current.style.opacity = String(crane)
+      if (craneDropRef.current) {
+        craneDropRef.current.style.transform = `translate3d(0, ${craneDrop * 135}px, 0)`
+      }
+      if (craneCableRef.current) {
+        craneCableRef.current.style.height = `${88 + craneDrop * 135}px`
+      }
       if (shipSceneRef.current) shipSceneRef.current.style.opacity = String(ship)
       if (portalSceneRef.current) portalSceneRef.current.style.opacity = String(portal)
       if (hybridTruckRef.current) {
@@ -189,20 +198,53 @@ const JourneyOverlay = forwardRef<OverlayHandle, JourneyOverlayProps>(
           </div>
 
           <div className="j-hybrid__scene j-hybrid__scene--crane" ref={craneSceneRef}>
-            <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid meet">
-              <path className="j-line j-line--orange" d="M116 500V44M116 48H1010M116 92L1030 48M116 92V500" />
-              <path className="j-line" d="M1010 48V188M1010 188L935 274M935 274H870M1010 188L1080 274" />
-              <path className="j-line j-line--thin" d="M1010 48L1080 274M1010 48L935 274" />
-              <path className="j-line j-line--dark" d="M0 500H1200" />
-              <rect className="j-box" x="724" y="274" width="290" height="150" rx="3" />
-              <rect className="j-box__stripe" x="742" y="292" width="70" height="114" />
-              <text className="j-box__text" x="844" y="350">BINZAGR</text>
-              <text className="j-box__sub" x="844" y="377">GLOBAL LOGISTICS</text>
-              <circle className="j-hook" cx="1010" cy="274" r="9" />
-              <path className="j-line j-line--thin" d="M1010 274L935 274M1010 274L1080 274" />
-              <text className="j-label" x="116" y="536">01 / ORIGIN PORT</text>
-              <text className="j-label" x="932" y="536">CONTAINER 40FT</text>
+            {/* Left Lattice Tower Crane */}
+            <svg className="j-viga-crane" viewBox="0 0 900 560" preserveAspectRatio="xMinYMin slice" aria-hidden="true">
+              {/* Vertical Mast Lattice */}
+              <g stroke="#C83E2B" strokeWidth="2.5" fill="none">
+                <line x1="92" y1="70" x2="92" y2="560" strokeWidth="4" />
+                <line x1="126" y1="70" x2="126" y2="560" strokeWidth="4" />
+                <path d="M92 95 L126 125 L92 155 L126 185 L92 215 L126 245 L92 275 L126 305 L92 335 L126 365 L92 395 L126 425 L92 455 L126 485 L92 515 L126 545" />
+                <path d="M126 95 L92 125 L126 155 L92 185 L126 215 L92 245 L126 275 L92 305 L126 335 L92 365 L126 395 L92 425 L126 455 L92 485 L126 515 L92 545" opacity="0.65" />
+                {/* Top Apex & Guy Cables */}
+                <polygon points="92,70 109,22 126,70" strokeWidth="3" />
+                <line x1="109" y1="22" x2="450" y2="70" stroke="#4B5563" strokeWidth="1.6" />
+                <line x1="109" y1="22" x2="14" y2="70" stroke="#4B5563" strokeWidth="1.6" />
+                {/* Horizontal Jib Truss */}
+                <line x1="12" y1="70" x2="620" y2="70" strokeWidth="3.5" />
+                <line x1="12" y1="88" x2="620" y2="88" strokeWidth="2.5" />
+                <path d="M24 70 L44 88 L64 70 L84 88 L130 70 L154 88 L178 70 L202 88 L226 70 L250 88 L274 70 L298 88 L322 70 L346 88 L370 70 L394 88 L418 70 L442 88 L466 70 L490 88 L514 70 L538 88 L562 70 L586 88 L610 70" strokeWidth="1.5" />
+              </g>
+              {/* Counterweight & Operator Cab */}
+              <rect x="14" y="88" width="44" height="22" fill="#1F2937" />
+              <rect x="128" y="88" width="24" height="22" fill="#111827" />
+              {/* Trolley */}
+              <rect x="430" y="84" width="38" height="12" rx="2" fill="#111827" />
             </svg>
+
+            {/* Center VIGA-Style Massive Wordmark + Suspended Container */}
+            <div className="j-viga-hero">
+              <div className="j-viga-wordmark">
+                <span className="j-viga-letters">BI</span>
+                <div className="j-viga-slot">
+                  <div className="j-viga-cable" ref={craneCableRef} />
+                  <div className="j-viga-crate-wrap" ref={craneDropRef}>
+                    <div className="j-viga-hook" />
+                    <div className="j-viga-crate">
+                      <span className="j-viga-crate__mark">B</span>
+                      <span className="j-viga-crate__sub">1881</span>
+                    </div>
+                  </div>
+                </div>
+                <span className="j-viga-letters">ZAGR</span>
+              </div>
+              <div className="j-viga-sub">DISTRIBUTION GROUP · SAUDI ARABIA</div>
+            </div>
+
+            {/* Right Editorial Blurb */}
+            <div className="j-viga-blurb">
+              We source, move, and deliver what millions rely on.
+            </div>
           </div>
 
           <div className="j-hybrid__scene j-hybrid__scene--ship" ref={shipSceneRef}>
