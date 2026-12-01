@@ -1,6 +1,5 @@
 import { motion, useScroll, useSpring } from 'framer-motion'
-import Navbar from './components/Navbar'
-import JourneySection from './journey/JourneySection'
+import VigaCloneSection from './components/VigaCloneSection'
 import VigaShowcase from './components/VigaShowcase'
 import AboutSection from './components/AboutSection'
 import BusinessSection from './components/BusinessSection'
@@ -27,9 +26,8 @@ function App() {
         }}
         className="fixed top-0 left-0 right-0 h-[3px] z-[60] pointer-events-none"
       />
-      <Navbar />
       <main>
-        <JourneySection />
+        <VigaCloneSection />
         <VigaShowcase />
         <AboutSection />
         <BusinessSection />
