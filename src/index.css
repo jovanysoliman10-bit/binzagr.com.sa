@@ -33,6 +33,11 @@
     font-family: var(--font-headline);
     line-height: 1.1;
   }
+
+  html[dir='rtl'] {
+    --font-headline: 'Amiri', 'Noto Naskh Arabic', Georgia, serif;
+    --font-body: 'Noto Kufi Arabic', 'Segoe UI', Tahoma, sans-serif;
+  }
 }
 
 @layer components {
