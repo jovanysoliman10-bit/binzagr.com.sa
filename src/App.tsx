@@ -1,6 +1,7 @@
 import { motion, useScroll, useSpring } from 'framer-motion'
 import Navbar from './components/Navbar'
 import JourneySection from './journey/JourneySection'
+import VigaShowcase from './components/VigaShowcase'
 import AboutSection from './components/AboutSection'
 import BusinessSection from './components/BusinessSection'
 import BrandsSection from './components/BrandsSection'
@@ -29,6 +30,7 @@ function App() {
       <Navbar />
       <main>
         <JourneySection />
+        <VigaShowcase />
         <AboutSection />
         <BusinessSection />
         <BrandsSection />
