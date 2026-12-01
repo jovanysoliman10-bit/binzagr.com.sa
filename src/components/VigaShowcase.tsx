@@ -44,42 +44,13 @@ const levels = Array.from({ length: 15 }, (_, idx) => {
     id: num,
     label: `Level ${String(num).padStart(2, '0')}`,
     zone,
-    capacity: `${(1200 + num * 140).toLocaleString()} Pallets`,
+    capacity: `${(1200 + num * 140).toLocaleString('en-US')} Pallets`,
   }
 })
 
 export default function VigaShowcase() {
   /* ================================================================
-     1. SPLIT-SCREEN TRUCK + SIDEWAYS CONTENT ROAD
-        translateX = -p * (trackWidth - 100vw)
-     ================================================================ */
-  const splitRef = useRef<HTMLElement>(null)
-  const { scrollYProgress: splitP } = useScroll({
-    target: splitRef,
-    offset: ['start start', 'end end'],
-  })
-  const [roadTransform, setRoadTransform] = useState('translate3d(0px, 0, 0)')
-  const [wheelDeg, setWheelDeg] = useState(0)
-  const [truckOffset, setTruckOffset] = useState(0)
-
-  useMotionValueEvent(splitP, 'change', (p) => {
-    const clamped = Math.max(0, Math.min(1, p))
-    // Bottom road track width ~ 220vw -> travels -(220vw - 100vw) = -120vw
-    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
-    const trackWidth = vw * 2.2
-    const translateX = -clamped * (trackWidth - vw)
-    setRoadTransform(`translate3d(${translateX}px, 0, 0)`)
-
-    // Wheel rotation: rotation (rad) = distance / wheelRadius
-    const distance = clamped * 24 // meters traveled in scene
-    const wheelRadius = 0.52
-    const rotationRad = distance / wheelRadius
-    setWheelDeg((rotationRad * 180) / Math.PI)
-    setTruckOffset((clamped - 0.5) * 140)
-  })
-
-  /* ================================================================
-     2. 5-LAYER TIMELAPSE CROSSFADE + DAY COUNTER (001 -> 640)
+     1. 5-LAYER TIMELAPSE CROSSFADE + DAY COUNTER (001 -> 640)
         day = Math.round(1 + p * 639)
      ================================================================ */
   const timelapseRef = useRef<HTMLElement>(null)
@@ -120,156 +91,6 @@ export default function VigaShowcase() {
 
   return (
     <div className="relative">
-      {/* ================================================================
-          ACT A: SPLIT-SCREEN (TOP = TRUCK STUDIO, BOTTOM = SIDEWAYS ROAD)
-         ================================================================ */}
-      <section ref={splitRef} className="relative h-[260vh] bg-[#F2F3F5] text-[#111317]">
-        <div className="sticky top-0 h-screen flex flex-col overflow-hidden">
-          {/* TOP HALF: Clean Light Studio Fleet Truck */}
-          <div className="h-1/2 relative flex flex-col justify-between px-6 lg:px-12 pt-20 pb-6 border-b border-black/10 bg-[#F2F3F5]">
-            <div className="flex items-center justify-between text-xs font-bold tracking-[0.22em] uppercase text-[#6B7280]">
-              <span>OWN FLEET · 859 TRUCKS</span>
-              <span>SCROLL-SYNCED WHEEL PHYSICS</span>
-            </div>
-
-            <div className="relative flex-1 flex items-center justify-center overflow-hidden">
-              <div
-                className="relative flex items-end gap-0 transition-transform duration-75 will-change-transform"
-                style={{ transform: `translate3d(${truckOffset}px, 0, 0)` }}
-              >
-                {/* Articulated Binzagr Truck Silhouette + Rotating Wheels */}
-                <div className="relative flex items-end">
-                  {/* Trailer */}
-                  <div className="w-64 sm:w-96 h-28 sm:h-36 bg-[#141619] border-t-4 border-[#C59B27] text-white px-6 flex items-center justify-between shadow-2xl relative">
-                    <div>
-                      <div className="text-[10px] tracking-[0.26em] uppercase text-[#C59B27]">
-                        EST. 1881 · KSA
-                      </div>
-                      <div
-                        className="text-3xl sm:text-4xl font-bold tracking-tight"
-                        style={{ fontFamily: "'Oswald', sans-serif" }}
-                      >
-                        BINZAGR
-                      </div>
-                    </div>
-                    <div className="w-12 h-12 bg-[#B90E27] flex items-center justify-center font-serif text-2xl font-bold">
-                      B
-                    </div>
-                  </div>
-                  {/* Cab */}
-                  <div
-                    className="w-20 sm:w-28 h-24 sm:h-30 bg-[#1F242B] border-b-4 border-[#B90E27] flex items-center justify-center text-[10px] font-bold tracking-widest text-white/70"
-                    style={{ clipPath: 'polygon(0 0, 72% 0, 100% 38%, 100% 100%, 0 100%)' }}
-                  >
-                    859
-                  </div>
-
-                  {/* 3 Rotating Wheels: rotation = distance / wheelRadius */}
-                  {[18, 42, 84].map((leftPct) => (
-                    <div
-                      key={leftPct}
-                      style={{
-                        left: `${leftPct}%`,
-                        transform: `translate(-50%, 50%) rotate(${wheelDeg}deg)`,
-                      }}
-                      className="absolute bottom-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#111317] border-4 border-[#6B7280] flex items-center justify-center shadow-lg"
-                    >
-                      <div className="w-full h-[2px] bg-[#C59B27]/80" />
-                      <div className="absolute h-full w-[2px] bg-[#C59B27]/80" />
-                    </div>
-                  ))}
-                </div>
-              </div>
-              {/* Studio Road Horizon */}
-              <div className="absolute bottom-2 inset-x-0 h-[1px] bg-black/15" />
-            </div>
-          </div>
-
-          {/* BOTTOM HALF: Sideways-Scrolling Content Road */}
-          <div className="h-1/2 bg-[#EAECEF] flex items-center overflow-hidden relative">
-            <div
-              style={{ width: '220vw', transform: roadTransform }}
-              className="flex items-stretch gap-8 px-8 lg:px-16 will-change-transform"
-            >
-              {/* Road Stop 1: Massive Odometer Numbers */}
-              <div className="w-[75vw] sm:w-[46vw] flex-shrink-0 bg-white p-8 sm:p-10 border border-black/10 shadow-sm flex flex-col justify-between">
-                <div className="text-xs font-bold tracking-[0.22em] uppercase text-[#B90E27]">
-                  01 / SCALE IN NUMBERS
-                </div>
-                <div className="grid grid-cols-2 gap-6 my-4">
-                  <div>
-                    <div className="text-5xl sm:text-6xl font-bold leading-none" style={{ fontFamily: "'Oswald', sans-serif" }}>
-                      1881
-                    </div>
-                    <div className="text-xs uppercase tracking-wider text-[#6B7280] mt-1">Founded in Jeddah</div>
-                  </div>
-                  <div>
-                    <div className="text-5xl sm:text-6xl font-bold leading-none text-[#B90E27]" style={{ fontFamily: "'Oswald', sans-serif" }}>
-                      700K+
-                    </div>
-                    <div className="text-xs uppercase tracking-wider text-[#6B7280] mt-1">Products Daily</div>
-                  </div>
-                </div>
-                <div className="text-xs text-[#6B7280]">Keep scrolling — the road moves with the fleet →</div>
-              </div>
-
-              {/* Road Stop 2: Crimson Highlight Card */}
-              <div className="w-[75vw] sm:w-[42vw] flex-shrink-0 bg-[#B90E27] text-white p-8 sm:p-10 flex flex-col justify-between shadow-lg">
-                <div className="text-xs font-bold tracking-[0.22em] uppercase text-[#F3D98B]">
-                  02 / DIRECT RETAIL COVERAGE
-                </div>
-                <h3
-                  className="text-4xl sm:text-5xl font-bold uppercase leading-[0.95]"
-                  style={{ fontFamily: "'Oswald', sans-serif" }}
-                >
-                  15,000+ CUSTOMERS SERVED DAILY
-                </h3>
-                <p className="text-sm text-white/85">
-                  Hypermarkets, supermarkets, HORECA kitchens, and neighborhood stores across the Kingdom.
-                </p>
-              </div>
-
-              {/* Road Stop 3: Bar Chart Card */}
-              <div className="w-[75vw] sm:w-[46vw] flex-shrink-0 bg-[#111317] text-white p-8 sm:p-10 flex flex-col justify-between">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-[0.22em] uppercase text-[#C59B27]">
-                    03 / DISTRIBUTION HUBS
-                  </span>
-                  <span className="text-2xl font-bold" style={{ fontFamily: "'Oswald', sans-serif" }}>
-                    25+ HUBS
-                  </span>
-                </div>
-                <div className="flex items-end gap-2 h-24 my-3">
-                  {[35, 52, 44, 68, 60, 82, 74, 95, 88, 100].map((h, i) => (
-                    <div
-                      key={i}
-                      style={{ height: `${h}%` }}
-                      className="flex-1 bg-gradient-to-t from-[#B90E27] to-[#C59B27]"
-                    />
-                  ))}
-                </div>
-                <div className="text-xs text-white/60 uppercase tracking-widest">
-                  Jeddah · KAEC · Riyadh · Dammam · GCC
-                </div>
-              </div>
-
-              {/* Road Stop 4: Next Section Hand-off */}
-              <div className="w-[65vw] sm:w-[38vw] flex-shrink-0 bg-white p-8 sm:p-10 border border-black/10 flex flex-col justify-between">
-                <div className="text-xs font-bold tracking-[0.22em] uppercase text-[#6B7280]">
-                  04 / GOT SOMETHING BIG TO DELIVER?
-                </div>
-                <div className="text-4xl sm:text-5xl font-bold uppercase leading-[0.95]" style={{ fontFamily: "'Oswald', sans-serif" }}>
-                  50+ GLOBAL PRINCIPALS
-                </div>
-                <a href="#brands" className="btn-primary w-fit text-xs">
-                  Explore Brand Portfolio
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* ================================================================
           ACT B: 5-LAYER TIMELAPSE CROSSFADE + DAY COUNTER (001 -> 640)
          ================================================================ */}

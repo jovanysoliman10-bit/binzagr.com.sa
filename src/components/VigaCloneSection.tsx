@@ -99,60 +99,110 @@ export default function VigaCloneSection() {
     shadowGround.receiveShadow = true
     scene.add(shadowGround)
 
-    // 1. Crane Group (left side of hero)
+    // 1. Crane Group (left side of hero, framed cleanly without left-edge clipping)
     const craneGroup = new THREE.Group()
-    craneGroup.position.set(-6.8, -3.2, -2)
+    craneGroup.position.set(-5.2, -3.4, -2.5)
     scene.add(craneGroup)
 
-    // 2. Suspended 3D Container + Steel Cable (center of V [Container] GA)
+    // 2. Suspended 3D Container + Steel Cable (centered cleanly in V [Container] GA gap)
     const hookPivot = new THREE.Group()
-    hookPivot.position.set(0, 5.8, 0)
+    hookPivot.position.set(0, 6.2, 0)
     scene.add(hookPivot)
 
     const cableMat = new THREE.MeshStandardMaterial({ color: '#1f242c', metalness: 0.7, roughness: 0.35 })
-    const cableMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 12), cableMat)
+    const cableMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1, 12), cableMat)
     hookPivot.add(cableMesh)
 
     const suspendedCrate = new THREE.Group()
     hookPivot.add(suspendedCrate)
 
-    // 3. Real 3D Semi-Truck Group (drives horizontally in split-screen, then portal)
+    // 3. Real 3D Semi-Truck Group (positioned in TOP half above split-screen horizon)
     const truckGroup = new THREE.Group()
-    truckGroup.position.set(10, 0, 0)
+    truckGroup.position.set(10, 1.4, 0)
     truckGroup.visible = false
     scene.add(truckGroup)
 
-    // 4. 3D Portal Rear Container Doors (aligned behind truck for 110° swing)
+    // 4. Detailed 3D Portal Container + Corrugated Rear Doors (110° swing)
     const portalGroup = new THREE.Group()
     portalGroup.visible = false
     scene.add(portalGroup)
 
-    const doorMat = new THREE.MeshStandardMaterial({ color: '#171a20', roughness: 0.45, metalness: 0.55 })
-    const stripeMat = new THREE.MeshStandardMaterial({ color: '#E85D1A', roughness: 0.4, metalness: 0.25 })
+    const frameMat = new THREE.MeshStandardMaterial({ color: '#14171c', roughness: 0.45, metalness: 0.6 })
+    const doorPanelMat = new THREE.MeshStandardMaterial({ color: '#1c2026', roughness: 0.42, metalness: 0.5 })
+    const ribMat = new THREE.MeshStandardMaterial({ color: '#101317', roughness: 0.55, metalness: 0.65 })
+    const steelBarMat = new THREE.MeshStandardMaterial({ color: '#9ca3af', roughness: 0.25, metalness: 0.9 })
+    const stripeMat = new THREE.MeshStandardMaterial({ color: '#E85D1A', roughness: 0.38, metalness: 0.2 })
+
+    // Ribbed dark container interior tunnel
     const darkInterior = new THREE.Mesh(
-      new THREE.BoxGeometry(2.6, 2.7, 9.0),
-      new THREE.MeshStandardMaterial({ color: '#090b0f', roughness: 0.95, side: THREE.BackSide }),
+      new THREE.BoxGeometry(2.7, 2.75, 10.0),
+      new THREE.MeshStandardMaterial({ color: '#090b0f', roughness: 0.9, side: THREE.BackSide }),
     )
     darkInterior.position.set(0, 1.85, 0)
     portalGroup.add(darkInterior)
 
-    const leftDoorPivot = new THREE.Group()
-    leftDoorPivot.position.set(-1.3, 1.85, 4.5)
-    const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.7, 0.12), doorMat)
-    leftDoor.position.set(0.65, 0, 0)
-    const leftStripe = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.14), stripeMat)
-    leftStripe.position.set(0.65, 0, 0)
-    leftDoorPivot.add(leftDoor, leftStripe)
-    portalGroup.add(leftDoorPivot)
+    // Interior floor & side ribs for depth
+    for (let z = -4.2; z <= 4.2; z += 0.7) {
+      const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.65, 0.14), ribMat)
+      ribL.position.set(-1.31, 1.85, z)
+      const ribR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.65, 0.14), ribMat)
+      ribR.position.set(1.31, 1.85, z)
+      portalGroup.add(ribL, ribR)
+    }
 
-    const rightDoorPivot = new THREE.Group()
-    rightDoorPivot.position.set(1.3, 1.85, 4.5)
-    const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.7, 0.12), doorMat)
-    rightDoor.position.set(-0.65, 0, 0)
-    const rightStripe = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.3, 0.14), stripeMat)
-    rightStripe.position.set(-0.65, 0, 0)
-    rightDoorPivot.add(rightDoor, rightStripe)
-    portalGroup.add(rightDoorPivot)
+    // Outer container rear frame
+    const topFrame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.16, 0.24), frameMat)
+    topFrame.position.set(0, 3.26, 4.95)
+    const botFrame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.16, 0.24), frameMat)
+    botFrame.position.set(0, 0.44, 4.95)
+    const leftFrame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.95, 0.24), frameMat)
+    leftFrame.position.set(-1.38, 1.85, 4.95)
+    const rightFrame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.95, 0.24), frameMat)
+    rightFrame.position.set(1.38, 1.85, 4.95)
+    portalGroup.add(topFrame, botFrame, leftFrame, rightFrame)
+
+    // Glowing exit portal light inside tunnel
+    const exitGlow = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.2, 2.3),
+      new THREE.MeshBasicMaterial({ color: '#f3f4f6' }),
+    )
+    exitGlow.position.set(0, 1.85, -4.9)
+    portalGroup.add(exitGlow)
+
+    const buildDoorLeaf = (side: -1 | 1) => {
+      const pivot = new THREE.Group()
+      pivot.position.set(side * 1.3, 1.85, 4.95)
+      const xOff = -side * 0.65
+
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.28, 2.68, 0.1), doorPanelMat)
+      leaf.position.set(xOff, 0, 0)
+      pivot.add(leaf)
+
+      // Corrugation ribs
+      for (const ry of [-0.9, -0.45, 0, 0.45, 0.9]) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.12, 0.13), ribMat)
+        rib.position.set(xOff, ry, 0)
+        pivot.add(rib)
+      }
+
+      // Brand orange accent stripe
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.4, 0.135), stripeMat)
+      stripe.position.set(xOff - side * 0.2, 0, 0)
+      pivot.add(stripe)
+
+      // Vertical steel locking bars
+      for (const bx of [-0.32, 0.25]) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.55, 8), steelBarMat)
+        bar.position.set(xOff + bx, 0, 0.08)
+        pivot.add(bar)
+      }
+
+      return pivot
+    }
+
+    const leftDoorPivot = buildDoorLeaf(-1)
+    const rightDoorPivot = buildDoorLeaf(1)
+    portalGroup.add(leftDoorPivot, rightDoorPivot)
 
     // Load Real .GLB 3D Assets
     let disposed = false
@@ -228,9 +278,10 @@ export default function VigaCloneSection() {
       const truckActive = pVal >= 0.27 && pVal < 0.75
       truckGroup.visible = truckActive
       const roadP = seg(pVal, 0.32, 0.70)
-      const truckX = lerp(9.5, -5.5, roadP)
-      truckGroup.position.set(truckX, -0.2, 0)
-      truckGroup.rotation.y = lerp(0, 0.08, roadP)
+      const truckX = lerp(9.0, -5.0, roadP)
+      // Raise truckGroup to y=1.65 so entire truck + wheels sit cleanly in TOP half above split-screen road
+      truckGroup.position.set(truckX, 1.65, 0)
+      truckGroup.rotation.y = lerp(0, 0.06, roadP)
 
       // Rotate wheels proportionally to distance traveled: rotation = distance / wheelRadius
       const distance = roadP * 22
@@ -249,16 +300,16 @@ export default function VigaCloneSection() {
 
       // Camera Choreography with smooth lerp
       if (pVal < 0.28) {
-        targetCamPos.set(0, lerp(2.2, 1.4, dropT), lerp(14.5, 13.5, dropT))
-        targetLookAt.set(0, lerp(2.0, 0.5, dropT), 0)
+        targetCamPos.set(0, lerp(2.6, 1.6, dropT), lerp(16.0, 14.5, dropT))
+        targetLookAt.set(0, lerp(2.2, 0.7, dropT), 0)
       } else if (pVal < 0.72) {
-        // Side-view framing top half of split screen
-        targetCamPos.set(0, 1.1, 15.0)
+        // Side-view framing TOP HALF of split screen (lookAt below truck so truck sits in upper 50%)
+        targetCamPos.set(0, 1.4, 15.5)
         targetLookAt.set(0, 0.2, 0)
       } else {
         // Orbit behind truck/container and fly straight inside!
         const flyT = smooth(seg(pVal, 0.80, 0.98))
-        targetCamPos.set(0, 1.9, lerp(11.5, -1.8, flyT))
+        targetCamPos.set(0, 1.9, lerp(12.2, -1.8, flyT))
         targetLookAt.set(0, 1.85, -8)
       }
 
@@ -296,7 +347,7 @@ export default function VigaCloneSection() {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280
   const trackWidth = vw * 2.35
   const roadTranslateX = -roadP * (trackWidth - vw)
-  const tunnelTextOpacity = smooth(seg(p, 0.90, 0.98))
+  const tunnelTextOpacity = smooth(seg(p, 0.86, 0.95))
 
   return (
     <section ref={containerRef} id="viga-clone" className="relative h-[680vh] bg-[#ECEEF1] text-[#111317] select-none">
@@ -330,10 +381,10 @@ export default function VigaCloneSection() {
           style={{ opacity: heroTextOpacity }}
         >
           <div
-            className="flex items-center justify-center gap-28 sm:gap-56 font-bold leading-none text-[#111317]"
+            className="flex items-center justify-center gap-36 sm:gap-56 md:gap-72 font-bold leading-none text-[#111317]"
             style={{
               fontFamily: "'Oswald', sans-serif",
-              fontSize: 'clamp(4.2rem, 12vw, 10.5rem)',
+              fontSize: 'clamp(3.8rem, 10.5vw, 9.5rem)',
               letterSpacing: '-0.02em',
             }}
           >
@@ -343,7 +394,7 @@ export default function VigaCloneSection() {
           <div className="mt-4 text-[11px] sm:text-sm font-medium tracking-[0.42em] uppercase text-[#4B5563]">
             CONSTRUCTION GROUP
           </div>
-          <div className="absolute right-6 lg:right-12 top-1/2 -translate-y-1/2 max-w-[180px] text-xs leading-relaxed text-[#6B7280] hidden sm:block">
+          <div className="absolute right-6 lg:right-12 bottom-12 max-w-[200px] text-xs leading-relaxed text-[#6B7280] hidden lg:block">
             We lift, haul, move, and build what cities rely on.
           </div>
         </div>
@@ -395,7 +446,7 @@ export default function VigaCloneSection() {
 
         {/* BOTTOM HALF OF SPLIT-SCREEN: SIDEWAYS-SCROLLING CONTENT ROAD (00:03 - 00:06) */}
         <div
-          className="absolute inset-x-0 bottom-0 h-1/2 z-20 bg-[#E9ECEF]/95 border-t border-black/10 flex items-center overflow-hidden pointer-events-none"
+          className="absolute inset-x-0 bottom-0 h-[44%] z-20 bg-[#E9ECEF] border-t border-black/15 flex items-center overflow-hidden pointer-events-none"
           style={{
             opacity: splitOpacity,
             pointerEvents: splitOpacity > 0.5 ? 'auto' : 'none',
