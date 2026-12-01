@@ -126,7 +126,7 @@ export default function VigaCloneSection() {
     const portalGroup = new THREE.Group()
     portalGroup.visible = false
     portalGroup.rotation.y = -Math.PI / 2 // rear doors face -X (behind the right-facing truck)
-    portalGroup.position.set(-1.1, -0.35, 0)
+    portalGroup.position.set(-1.35, -0.42, 0)
     truckGroup.add(portalGroup)
 
     const frameMat = new THREE.MeshStandardMaterial({ color: '#14171c', roughness: 0.45, metalness: 0.6 })
@@ -135,67 +135,71 @@ export default function VigaCloneSection() {
     const steelBarMat = new THREE.MeshStandardMaterial({ color: '#9ca3af', roughness: 0.25, metalness: 0.9 })
     const stripeMat = new THREE.MeshStandardMaterial({ color: '#E85D1A', roughness: 0.38, metalness: 0.2 })
 
-    // Ribbed dark container interior tunnel
+    // Ribbed dark container interior tunnel (shown only once camera enters doors at p >= 0.80)
+    const tunnelGroup = new THREE.Group()
+    tunnelGroup.visible = false
+    portalGroup.add(tunnelGroup)
+
     const darkInterior = new THREE.Mesh(
-      new THREE.BoxGeometry(2.7, 2.75, 10.0),
+      new THREE.BoxGeometry(2.4, 2.45, 8.4),
       new THREE.MeshStandardMaterial({ color: '#090b0f', roughness: 0.9, side: THREE.BackSide }),
     )
     darkInterior.position.set(0, 1.85, 0)
-    portalGroup.add(darkInterior)
+    tunnelGroup.add(darkInterior)
 
     // Interior floor & side ribs for depth
-    for (let z = -4.2; z <= 4.2; z += 0.7) {
-      const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.65, 0.14), ribMat)
-      ribL.position.set(-1.31, 1.85, z)
-      const ribR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.65, 0.14), ribMat)
-      ribR.position.set(1.31, 1.85, z)
-      portalGroup.add(ribL, ribR)
+    for (let z = -3.6; z <= 3.6; z += 0.7) {
+      const ribL = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.35, 0.14), ribMat)
+      ribL.position.set(-1.16, 1.85, z)
+      const ribR = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.35, 0.14), ribMat)
+      ribR.position.set(1.16, 1.85, z)
+      tunnelGroup.add(ribL, ribR)
     }
-
-    // Outer container rear frame
-    const topFrame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.16, 0.24), frameMat)
-    topFrame.position.set(0, 3.26, 4.95)
-    const botFrame = new THREE.Mesh(new THREE.BoxGeometry(2.9, 0.16, 0.24), frameMat)
-    botFrame.position.set(0, 0.44, 4.95)
-    const leftFrame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.95, 0.24), frameMat)
-    leftFrame.position.set(-1.38, 1.85, 4.95)
-    const rightFrame = new THREE.Mesh(new THREE.BoxGeometry(0.16, 2.95, 0.24), frameMat)
-    rightFrame.position.set(1.38, 1.85, 4.95)
-    portalGroup.add(topFrame, botFrame, leftFrame, rightFrame)
 
     // Glowing exit portal light inside tunnel
     const exitGlow = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.2, 2.3),
+      new THREE.PlaneGeometry(2.0, 2.0),
       new THREE.MeshBasicMaterial({ color: '#f3f4f6' }),
     )
-    exitGlow.position.set(0, 1.85, -4.9)
-    portalGroup.add(exitGlow)
+    exitGlow.position.set(0, 1.85, -4.15)
+    tunnelGroup.add(exitGlow)
+
+    // Outer container rear frame (at rear bumper x = -1.35 - 4.2 = -5.55)
+    const topFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.2), frameMat)
+    topFrame.position.set(0, 3.1, 4.2)
+    const botFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.2), frameMat)
+    botFrame.position.set(0, 0.6, 4.2)
+    const leftFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.64, 0.2), frameMat)
+    leftFrame.position.set(-1.24, 1.85, 4.2)
+    const rightFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.64, 0.2), frameMat)
+    rightFrame.position.set(1.24, 1.85, 4.2)
+    portalGroup.add(topFrame, botFrame, leftFrame, rightFrame)
 
     const buildDoorLeaf = (side: -1 | 1) => {
       const pivot = new THREE.Group()
-      pivot.position.set(side * 1.3, 1.85, 4.95)
-      const xOff = -side * 0.65
+      pivot.position.set(side * 1.18, 1.85, 4.2)
+      const xOff = -side * 0.59
 
-      const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.28, 2.68, 0.1), doorPanelMat)
+      const leaf = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.4, 0.09), doorPanelMat)
       leaf.position.set(xOff, 0, 0)
       pivot.add(leaf)
 
       // Corrugation ribs
-      for (const ry of [-0.9, -0.45, 0, 0.45, 0.9]) {
-        const rib = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.12, 0.13), ribMat)
+      for (const ry of [-0.8, -0.4, 0, 0.4, 0.8]) {
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.11, 0.12), ribMat)
         rib.position.set(xOff, ry, 0)
         pivot.add(rib)
       }
 
       // Brand orange accent stripe
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.4, 0.135), stripeMat)
-      stripe.position.set(xOff - side * 0.2, 0, 0)
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.38, 1.25, 0.125), stripeMat)
+      stripe.position.set(xOff - side * 0.18, 0, 0)
       pivot.add(stripe)
 
       // Vertical steel locking bars
-      for (const bx of [-0.32, 0.25]) {
-        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.55, 8), steelBarMat)
-        bar.position.set(xOff + bx, 0, 0.08)
+      for (const bx of [-0.28, 0.22]) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.3, 8), steelBarMat)
+        bar.position.set(xOff + bx, 0, 0.07)
         pivot.add(bar)
       }
 
@@ -227,6 +231,7 @@ export default function VigaCloneSection() {
       })
       .catch(() => {})
 
+    let truckModel: THREE.Object3D | null = null
     const wheelMeshes: THREE.Object3D[] = []
     const blackBodyMat = new THREE.MeshStandardMaterial({
       color: '#15171c',
@@ -256,6 +261,7 @@ export default function VigaCloneSection() {
             }
           }
         })
+        truckModel = truck
         truckGroup.add(truck)
       })
       .catch(() => {})
@@ -312,7 +318,10 @@ export default function VigaCloneSection() {
 
       // Phase 4: Orbit behind the SAME truck's container, open doors 110°, fly inside! (0.72 -> 1.00)
       const portalActive = pVal >= 0.70
+      const insideTunnel = pVal >= 0.80
       portalGroup.visible = portalActive
+      tunnelGroup.visible = insideTunnel
+      if (truckModel) truckModel.visible = !insideTunnel
       const doorT = smooth(seg(pVal, 0.76, 0.87))
       const doorRad = (lerp(0, 110, doorT) * Math.PI) / 180
       leftDoorPivot.rotation.y = -doorRad
